@@ -2,7 +2,12 @@ import cv2
 import mediapipe as mp
 
 from pipeline import (OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels,
-                      ponto_em_pixels, distancia)
+                      ponto_em_pixels, distancia, MediaMovel, pixels_para_cm)
+
+# ---- Valores medidos na Etapa 3 (estes são provisórios) ----
+N_SUAVIZACAO = 10
+DIST_CALIB_CM = 50
+PIXELS_CALIB = 100
 
 VERDE = (0, 255, 0)
 BRANCO = (255, 255, 255)
@@ -10,6 +15,7 @@ BRANCO = (255, 255, 255)
 cap = abrir_camera(0)
 detector = mp.solutions.face_detection.FaceDetection(min_detection_confidence=0.5)
 malha = mp.solutions.face_mesh.FaceMesh(max_num_faces=1)
+suavizador = MediaMovel(N_SUAVIZACAO)
 
 while True:
     ok, frame = cap.read()
@@ -30,8 +36,9 @@ while True:
         pb = ponto_em_pixels(pontos[OLHO_B], largura, altura)
         cv2.circle(frame, pa, 4, VERDE, -1)
         cv2.circle(frame, pb, 4, VERDE, -1)
-        px = distancia(pa, pb)
-        cv2.putText(frame, f"px: {px:.1f}", (20, 40),
+        px = suavizador.adicionar(distancia(pa, pb))
+        cm = pixels_para_cm(px, DIST_CALIB_CM, PIXELS_CALIB)
+        cv2.putText(frame, f"px: {px:.1f}  cm: {cm:.0f}", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, BRANCO, 2)
 
     if caixa is not None:
