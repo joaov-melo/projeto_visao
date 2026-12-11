@@ -1,9 +1,11 @@
 import cv2
 import mediapipe as mp
 
-from pipeline import OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels, ponto_em_pixels
+from pipeline import (OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels,
+                      ponto_em_pixels, distancia)
 
 VERDE = (0, 255, 0)
+BRANCO = (255, 255, 255)
 
 cap = abrir_camera(0)
 detector = mp.solutions.face_detection.FaceDetection(min_detection_confidence=0.5)
@@ -28,6 +30,9 @@ while True:
         pb = ponto_em_pixels(pontos[OLHO_B], largura, altura)
         cv2.circle(frame, pa, 4, VERDE, -1)
         cv2.circle(frame, pb, 4, VERDE, -1)
+        px = distancia(pa, pb)
+        cv2.putText(frame, f"px: {px:.1f}", (20, 40),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, BRANCO, 2)
 
     if caixa is not None:
         x, y, w, h = caixa
