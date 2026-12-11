@@ -1,3 +1,6 @@
+import os
+import time
+
 import cv2
 import mediapipe as mp
 
@@ -5,7 +8,6 @@ from pipeline import (OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels,
                       ponto_em_pixels, distancia, MediaMovel,
                       pixels_para_cm, Histerese)
 
-# ---- Valores medidos na Etapa 3 (estes são provisórios) ----
 N_SUAVIZACAO = 15
 DIST_CALIB_CM = 50
 PIXELS_CALIB = 121
@@ -23,10 +25,19 @@ malha = mp.solutions.face_mesh.FaceMesh(max_num_faces=1)
 suavizador = MediaMovel(N_SUAVIZACAO)
 estado = Histerese(ENTRA_PERTO_CM, SAI_PERTO_CM)
 
+os.makedirs("capturas", exist_ok=True)
+contador = 0
+fps_suavizado = MediaMovel(15)
+t_anterior = time.time()
+
 while True:
     ok, frame = cap.read()
     if not ok:
         break
+    agora = time.time()
+    fps = fps_suavizado.adicionar(1 / max(agora - t_anterior, 1e-6))
+    t_anterior = agora
+
     altura, largura = frame.shape[:2]
     frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
@@ -40,12 +51,14 @@ while True:
         pontos = res_mesh.multi_face_landmarks[0].landmark
         pa = ponto_em_pixels(pontos[OLHO_A], largura, altura)
         pb = ponto_em_pixels(pontos[OLHO_B], largura, altura)
+        cv2.circle(frame, pa, 4, VERDE, -1)
+        cv2.circle(frame, pb, 4, VERDE, -1)
         px = suavizador.adicionar(distancia(pa, pb))
         cm = pixels_para_cm(px, DIST_CALIB_CM, PIXELS_CALIB)
-        estado.atualizar(cm)
-        cor_pontos = VERMELHO if estado.perto else VERDE
-        cv2.circle(frame, pa, 4, cor_pontos, -1)
-        cv2.circle(frame, pb, 4, cor_pontos, -1)
+        if estado.atualizar(cm):          # True só na entrada do estado "perto"
+            contador += 1
+            nome = time.strftime("capturas/perto_%Y%m%d_%H%M%S.jpg")
+            cv2.imwrite(nome, frame)
         cv2.putText(frame, f"px: {px:.1f}  cm: {cm:.0f}", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, BRANCO, 2)
 
@@ -56,6 +69,9 @@ while True:
     if estado.perto:
         cv2.putText(frame, MENSAGEM, (20, 80),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, VERMELHO, 2)
+
+    cv2.putText(frame, f"FPS: {fps:.0f}   Vezes perto: {contador}", (20, altura - 20),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, BRANCO, 2)
 
     cv2.imshow("Projeto Visao", frame)
     if cv2.waitKey(1) & 0xFF == ord("q"):
