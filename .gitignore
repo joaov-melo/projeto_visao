@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+capturas/
+dados/
+*.mp4
+*.avi
+*.jpg
+*.png
+*.csv
