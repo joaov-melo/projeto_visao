@@ -6,11 +6,11 @@ from pipeline import (OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels,
                       pixels_para_cm, Histerese)
 
 # ---- Valores medidos na Etapa 3 (estes são provisórios) ----
-N_SUAVIZACAO = 10
+N_SUAVIZACAO = 15
 DIST_CALIB_CM = 50
-PIXELS_CALIB = 100
-ENTRA_PERTO_CM = 40
-SAI_PERTO_CM = 45
+PIXELS_CALIB = 121
+ENTRA_PERTO_CM = 35
+SAI_PERTO_CM = 40
 
 VERDE = (0, 255, 0)
 VERMELHO = (0, 0, 255)
