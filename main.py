@@ -1,12 +1,13 @@
 import cv2
 import mediapipe as mp
 
-from pipeline import abrir_camera, caixa_em_pixels
+from pipeline import OLHO_A, OLHO_B, abrir_camera, caixa_em_pixels, ponto_em_pixels
 
 VERDE = (0, 255, 0)
 
 cap = abrir_camera(0)
 detector = mp.solutions.face_detection.FaceDetection(min_detection_confidence=0.5)
+malha = mp.solutions.face_mesh.FaceMesh(max_num_faces=1)
 
 while True:
     ok, frame = cap.read()
@@ -19,6 +20,14 @@ while True:
     res_det = detector.process(frame_rgb)
     if res_det.detections:
         caixa = caixa_em_pixels(res_det.detections[0], largura, altura)
+
+    res_mesh = malha.process(frame_rgb)
+    if res_mesh.multi_face_landmarks:
+        pontos = res_mesh.multi_face_landmarks[0].landmark
+        pa = ponto_em_pixels(pontos[OLHO_A], largura, altura)
+        pb = ponto_em_pixels(pontos[OLHO_B], largura, altura)
+        cv2.circle(frame, pa, 4, VERDE, -1)
+        cv2.circle(frame, pb, 4, VERDE, -1)
 
     if caixa is not None:
         x, y, w, h = caixa
