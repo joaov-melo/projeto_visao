@@ -40,11 +40,12 @@ while True:
         pontos = res_mesh.multi_face_landmarks[0].landmark
         pa = ponto_em_pixels(pontos[OLHO_A], largura, altura)
         pb = ponto_em_pixels(pontos[OLHO_B], largura, altura)
-        cv2.circle(frame, pa, 4, VERDE, -1)
-        cv2.circle(frame, pb, 4, VERDE, -1)
         px = suavizador.adicionar(distancia(pa, pb))
         cm = pixels_para_cm(px, DIST_CALIB_CM, PIXELS_CALIB)
         estado.atualizar(cm)
+        cor_pontos = VERMELHO if estado.perto else VERDE
+        cv2.circle(frame, pa, 4, cor_pontos, -1)
+        cv2.circle(frame, pb, 4, cor_pontos, -1)
         cv2.putText(frame, f"px: {px:.1f}  cm: {cm:.0f}", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, BRANCO, 2)
 
