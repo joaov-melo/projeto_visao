@@ -102,7 +102,7 @@ Pelo usbipd, o formato padrão da câmera (sem compressão) não passa: a leitur
 - **Caixa do rosto** (Face Detection): verde longe, vermelha perto.
 - **Dois pontos** nos cantos externos dos olhos (landmarks 33 e 263 do Face Mesh).
 - **px / cm**: distância entre os pontos em pixels (média móvel dos últimos 15 frames) e a estimativa em centímetros.
-- **"MUITO PERTO! Afaste-se da tela"**: aparece abaixo de 35 cm e só some acima de 40 cm (histerese, para não piscar no limite).
+- **"MUITO PERTO! Afaste-se da tela"**: aparece abaixo de 35 cm e só some acima de 40 cm (histerese, para não piscar no limite). Também some quando o rosto sai da imagem.
 - **FPS** e **Vezes perto**: quadros por segundo e quantas vezes a pessoa entrou no estado "perto" na sessão. A cada entrada, uma foto é salva em `capturas/`.
 
 ### Calibração e parâmetros
