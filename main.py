@@ -55,13 +55,15 @@ while True:
         cv2.circle(frame, pb, 4, VERDE, -1)
         px = suavizador.adicionar(distancia(pa, pb))
         cm = pixels_para_cm(px, DIST_CALIB_CM, PIXELS_CALIB)
-        if estado.atualizar(cm):          # True só na entrada do estado "perto"
+        if estado.atualizar(cm):          
             contador += 1
             nome = time.strftime("capturas/perto_%Y%m%d_%H%M%S.jpg")
             cv2.imwrite(nome, frame)
         cv2.putText(frame, f"px: {px:.1f}  cm: {cm:.0f}", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, BRANCO, 2)
-
+    else:
+        estado.perto = False
+        suavizador.historico.clear()
     cor = VERMELHO if estado.perto else VERDE
     if caixa is not None:
         x, y, w, h = caixa
